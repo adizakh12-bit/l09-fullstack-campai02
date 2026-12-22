@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside my laptop</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem;
+         padding: 1.5rem; box-sizing: border-box; text-align: center;
+         background: #22301f; color: #e9efd8; font-family: "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0; font-size: clamp(1.8rem, 7vw, 3.5rem); text-wrap: balance; }
+  time { font-size: clamp(2.5rem, 14vw, 6rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <h1>You are now inside my laptop</h1>
+  <time id="clock"></time>
+  <script>
+    const clock = document.getElementById("clock");
+    const tick = () => { clock.textContent = new Date().toLocaleTimeString("en-GB"); };
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

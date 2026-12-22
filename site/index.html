@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הסוכן שלי</title>
+<style>
+  :root { --bg:#e9efd8; --ink:#22301f; --soft:#4d5c47; --line:#b9c6a0; --accent:#b3264f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
+         font-family:"Segoe UI","Arial Hebrew",Arial,sans-serif; font-size:1.0625rem; }
+  main { max-width:42rem; margin:0 auto; padding:3rem 1.25rem 4rem; }
+  h1 { margin:0; font-size:clamp(2.6rem,11vw,4.5rem); line-height:1.05; font-weight:800; }
+  .who { margin:.75rem 0 0; font-size:1.2rem; color:var(--soft); }
+  h2 { margin:2.75rem 0 .5rem; font-size:1.4rem; }
+  p { margin:.5rem 0; }
+  ul { margin:0; padding:0; list-style:none; }
+  li { padding:.9rem 0; border-top:1px solid var(--line); }
+  .tools b { display:block; }
+  .dish { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; }
+  .dish b { font-size:1.15rem; }
+  button { font:inherit; font-weight:600; color:#fff; background:var(--accent); border:0;
+           border-radius:.5rem; padding:.55rem 1rem; min-height:44px; cursor:pointer; }
+  button:hover { background:#8f1c3e; }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .answer { flex-basis:100%; margin:0; font-weight:600; }
+  .answer:empty { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>הסוכן שלי</h1>
+  <p class="who">עדי, סטודנטית לתקשורת שיווקית</p>
+
+  <h2>מה הסוכן יעשה בשבילי</h2>
+  <p>הסוכן יעזור לי לתכנן קמפיינים: יאסוף מידע על קהל היעד, יציע רעיונות למסרים ויסכם מה עבד ומה לא.</p>
+
+  <h2>שלושה כלים שהוא צריך</h2>
+  <ul class="tools">
+    <li><b>חיפוש ברשת</b>כדי למצוא טרנדים ולראות מה מותגים אחרים עושים</li>
+    <li><b>נתוני קמפיין</b>כדי לקרוא כמה אנשים ראו, לחצו והגיבו</li>
+    <li><b>לוח תוכן</b>כדי לסדר מה מפרסמים, איפה ומתי</li>
+  </ul>
+
+  <h2>התפריט</h2>
+  <p>לוחצים על הכפתור, והשף במטבח עונה.</p>
+  <ul id="menu">
+    <li class="dish" data-dish="1"><b>עוגת שוקולד</b><button type="button">יש בזה אגוזים?</button><p class="answer" role="status"></p></li>
+    <li class="dish" data-dish="2"><b>מרק עגבניות</b><button type="button">יש בזה אגוזים?</button><p class="answer" role="status"></p></li>
+    <li class="dish" data-dish="3"><b>פסטה פסטו</b><button type="button">יש בזה אגוזים?</button><p class="answer" role="status"></p></li>
+  </ul>
+</main>
+<script>
+  // כתובת המטבח (ה-Worker)
+  const WORKER_URL = "https://chef-kitchen.adi-zakh12.workers.dev/";
+
+  document.getElementById("menu").addEventListener("click", async (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const row = button.closest(".dish");
+    const answer = row.querySelector(".answer");
+    button.disabled = true;
+    answer.textContent = "שואלים את השף…";
+    try {
+      const response = await fetch(`${WORKER_URL}?dish=${row.dataset.dish}`);
+      const data = await response.json();
+      answer.textContent = data.answer ?? data.error;
+    } catch (error) {
+      console.error(error);
+      answer.textContent = "לא הצלחנו להגיע למטבח. נסו שוב.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
